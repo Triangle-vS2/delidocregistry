@@ -1,5 +1,4 @@
 Flask
 requests
 gunicorn
-typing
-mysql
+psycopg2-binary
