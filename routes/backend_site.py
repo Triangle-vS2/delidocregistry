@@ -6,7 +6,7 @@ from final_project import (get_account, get_historical_data, save_symbol_csv,
                            create_csvs_for_symbols, compute_strategy_profit,
                            sma_cs, mean_reversion_strategy, momentum_strategy,
                            compare_all_strategies_for_all_symbols)
-from delivery_app import DatabaseManager
+from db_manager import DatabaseManager
 from helpers.db import build_summary, build_portfolio_summary
 
 backend_site = Blueprint('backend_site', __name__)
