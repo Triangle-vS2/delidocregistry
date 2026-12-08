@@ -10,6 +10,25 @@ from psycopg2.extras import RealDictCursor
 from werkzeug.security import generate_password_hash
 from flask import Flask, render_template, request, abort
 
+db = DatabaseManager()
+app = Flask(__name__)
+app.secret_key = os.environ["SECRET_KEY"]
+
+# from routes.auth_routes import auth
+from routes.basic_site import basic_site
+from routes.backend_site import backend_site
+# from routes.zone_routes import zone_bp
+# from routes.finance_routes import finance
+from routes.scoreboard import scoreboard_bp
+for bp in (basic_site, backend_site): 
+    app.register_blueprint(bp)
+# auth, zone_bp, finance, scoreboard_bp
+# ... after_request and debug routes ...
+
+if __name__ == "__main__":
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)))
+
+
 logger = logging.getLogger(__name__)
 
 
@@ -19,19 +38,33 @@ class DatabaseManager:
         self.config_file = config_file
         self._connect()
 
+    # def _connect(self):
+    #     config = configparser.ConfigParser()
+    #     config.read(self.config_file)
+    #     cfg = config["database"]
+    #     self.connection = psycopg2.connect(
+    #         host=cfg['host'],
+    #         user=cfg['user'],
+    #         password=cfg['pass'],
+    #         dbname=cfg['db'],
+    #         port=cfg.get('port', '5432'),
+    #         cursor_factory=RealDictCursor,
+    #     )
+    #     self.connection.autocommit = False
+
     def _connect(self):
-        config = configparser.ConfigParser()
-        config.read(self.config_file)
-        cfg = config["database"]
-        self.connection = psycopg2.connect(
-            host=cfg['host'],
-            user=cfg['user'],
-            password=cfg['pass'],
-            dbname=cfg['db'],
-            port=cfg.get('port', '5432'),
-            cursor_factory=RealDictCursor,
-        )
-        self.connection.autocommit = False
+        url = os.environ.get("DATABASE_URL")
+        if url:
+            self.connection = psycopg2.connect(url, cursor_factory=RealDictCursor)
+        else:
+            config = configparser.ConfigParser()
+            config.read(self.config_file)
+            cfg = config["database"]
+            self.connection = psycopg2.connect(
+            host=cfg['host'], user=cfg['user'], password=cfg['pass'],
+            dbname=cfg['db'], port=cfg.get('port', '5432'),
+            cursor_factory=RealDictCursor)
+            self.connection.autocommit = False
 
     @contextmanager
     def get_cursor(self):
