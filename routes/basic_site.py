@@ -2,7 +2,7 @@ from flask import (Blueprint, request, redirect, render_template,
                    url_for, flash, get_flashed_messages)
 from markupsafe import Markup, escape
 import random, logging, time
-from delivery_app import DatabaseManager
+from db_manager import DatabaseManager
 
 basic_site = Blueprint('basic_site', __name__)
 logger = logging.getLogger(__name__)
